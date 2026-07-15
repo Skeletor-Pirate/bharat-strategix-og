@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bharat Strategix | Strategic Consulting</title>
+  <meta name="description" content="Bharat Strategix — India's premier strategic advisory and consulting firm. Transforming industries, empowering institutions, building nations."/>
+  <link rel="stylesheet" href="global.css"/>
+  <link rel="stylesheet" href="home.css"/>
+  <style>
+/* ── THREE.JS CANVAS ───────────────────────── */
+#hero-canvas {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+/* Gradient overlay: text stays readable, globe visible right */
+#hero-overlay {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(105deg,
+    rgba(0,21,48,0.97) 0%,
+    rgba(0,21,48,0.88) 38%,
+    rgba(0,21,48,0.45) 62%,
+    transparent 80%);
+}
+
+/* ── 3D FLIP CARDS ─────────────────────────── */
+.srv-flip-wrap { perspective: 1400px; height: 460px; }
+.srv-flip {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.srv-flip-wrap:hover .srv-flip { transform: rotateY(180deg); }
+
+.srv-front, .srv-back {
+  position: absolute; inset: 0;
+  border-radius: 4px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.srv-front {
+  background: var(--white);
+  border: 1px solid var(--bdr-lt);
+  padding: 36px 30px;
+  display: flex; flex-direction: column;
+}
+.srv-back {
+  background: var(--ox);
+  transform: rotateY(180deg);
+  padding: 36px 30px;
+  display: flex; flex-direction: column;
+}
+
+/* Crimson top bar on front */
+.srv-front::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: var(--cr);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.0s; /* disabled: flip handles reveal */
+}
+
+.sf-num {
+  font-family: var(--serif); font-size: 60px; font-weight: 900;
+  color: var(--cream); line-height: 1; margin-bottom: -8px; user-select: none;
+}
+.sf-icon {
+  width: 48px; height: 48px;
+  background: var(--cream); border: 1px solid var(--bdr-lt);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 18px;
+}
+.sf-title {
+  font-family: var(--serif); font-size: 19px; font-weight: 700;
+  color: var(--ox); line-height: 1.3; margin-bottom: 10px;
+}
+.sf-desc { font-size: 12.5px; font-weight: 300; color: var(--t3); line-height: 1.8; margin-bottom: 18px; }
+.sf-list { list-style: none; margin-top: auto; }
+.sf-list li {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--t2);
+  padding: 5px 0; border-bottom: 1px solid var(--bdr-lt);
+}
+.sf-list li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--cr); flex-shrink: 0; }
+.sf-flip-hint {
+  font-size: 10px; color: var(--t4); letter-spacing: 0.08em;
+  text-align: right; margin-top: 14px;
+}
+
+/* BACK FACE */
+.sb-eyebrow {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold-lt); margin-bottom: 16px;
+}
+.sb-title {
+  font-family: var(--serif); font-size: 22px; font-weight: 700;
+  color: #fff; line-height: 1.25; margin-bottom: 20px;
+  padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sb-list { list-style: none; flex: 1; }
+.sb-list li {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.72); line-height: 1.5;
+}
+.sb-list li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--cr); flex-shrink: 0; margin-top: 7px; }
+.sb-foot {
+  margin-top: 20px; padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 11px; color: rgba(255,255,255,0.3); text-align: center;
+}
+
+/* ── 3D DEPTH on hero content ──────────────── */
+#hero { position: relative; }
+.hero-copy { transform: translateZ(0); position: relative; z-index: 2; }
+.hero-stats { position: relative; z-index: 2; }
+
+/* 3D TEXT DEPTH on hero title */
+.hero-title {
+  text-shadow:
+    0 2px 4px rgba(0,0,0,0.5),
+    0 6px 18px rgba(0,0,0,0.3),
+    0 12px 40px rgba(0,0,0,0.15);
+}
+
+/* 3D TEXT DEPTH on manifesto */
+.man-statement {
+  text-shadow:
+    2px 2px 0 rgba(0,33,71,0.06),
+    4px 4px 0 rgba(0,33,71,0.04),
+    6px 6px 12px rgba(0,33,71,0.05);
+}
+
+/* ── IP CARD 3D DEPTH ──────────────────────── */
+.ip-card {
+  transition: transform 0.3s var(--ease), background 0.3s, border-bottom-color 0.3s, box-shadow 0.3s;
+}
+.ip-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+
+/* ── STAT CARD 3D ──────────────────────────── */
+.stat-card {
+  transition: transform 0.3s var(--ease-spring), background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.stat-card:hover {
+  transform: translateX(-8px) translateY(-2px);
+  box-shadow: 4px 4px 24px rgba(0,0,0,0.3);
+}
+
+/* ── IMP NUM 3D hover ──────────────────────── */
+.imp-num-item {
+  transition: transform 0.3s var(--ease-spring);
+  cursor: default;
+}
+.imp-num-item:hover { transform: scale(1.05) translateY(-4px); }
+.imp-num { transition: text-shadow 0.3s; }
+.imp-num-item:hover .imp-num {
+  text-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 2px 0 rgba(0,0,0,0.2);
+}
+
+/* ── STEP 3D hover ─────────────────────────── */
+.step { cursor: default; }
+.step-dot {
+  box-shadow: 0 4px 12px rgba(0,33,71,0.12);
+  transition: all 0.3s var(--ease);
+}
+.step:hover .step-dot {
+  box-shadow: 0 8px 24px rgba(0,33,71,0.25), 0 0 0 6px rgba(0,33,71,0.06);
+}
+
+/* ── FLOATING 3D shapes (CSS only, behind sections) */
+.float-shape {
+  position: absolute; pointer-events: none;
+  border: 1px solid rgba(0,33,71,0.06);
+  border-radius: 4px;
+  animation: floatShape 10s ease-in-out infinite;
+}
+@keyframes floatShape {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-18px) rotate(8deg); }
+}
+#manifesto { position: relative; overflow: hidden; }
+</style>
+</head>
+<body class="loading">
+
+<!-- PAGE OVERLAY -->
+<div id="page-overlay"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">B<em>S</em></div>
+  <div class="ld-bar-track"><div class="ld-bar"></div></div>
+  <p class="ld-text">Bharat Strategix · Initializing</p>
+</div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- SECTION DOTS -->
+<div id="sdots">
+  <div class="sdot wh active" data-label="Home"></div>
+  <div class="sdot"          data-label="Manifesto"></div>
+  <div class="sdot"          data-label="Services"></div>
+  <div class="sdot wh"       data-label="Industries"></div>
+  <div class="sdot wh"       data-label="Impact"></div>
+  <div class="sdot"          data-label="Approach"></div>
+  <div class="sdot wh"       data-label="Expertise"></div>
+  <div class="sdot wh"       data-label="Contact"></div>
+</div>
+
+<!-- ─── NAV ─────────────────────────────────────── -->
+<nav id="nav" class="dark">
+  <a href="index.html" class="nav-brand">
+    <div class="n-logo-box">
+      <svg viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="2" width="7" height="7" fill="white" opacity="0.95"/>
+        <rect x="11" y="2" width="7" height="7" fill="white" opacity="0.48"/>
+        <rect x="2" y="11" width="7" height="7" fill="white" opacity="0.48"/>
+        <rect x="11" y="11" width="7" height="7" fill="white" opacity="0.88"/>
+      </svg>
+    </div>
+    <span class="n-brand-name">Bharat Strategix</span>
+    <span class="n-sep"></span>
+    <span class="n-brand-sub">Strategic Consulting</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#manifesto" class="active-pg">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="industries.html">Industries</a></li>
+    <li><a href="#approach">Approach</a></li>
+    <li><a href="#cta-section" class="n-cta">Get in Touch</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────── -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div id="hero-overlay"></div>
+
+  <div class="hero-body">
+    <div class="hero-grid">
+
+      <div class="hero-copy">
+        <div class="h-eyebrow">
+          <span class="h-eyebrow-line"></span>
+          <span class="h-eyebrow-text">Premier Strategic Advisory · India &amp; Global</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="title-line"><span class="title-inner">Transforming</span></span>
+          <span class="title-line"><span class="title-inner title-em">Industries.</span></span>
+          <span class="title-line"><span class="title-inner">Building Nations.</span></span>
+        </h1>
+        <p class="hero-desc">
+          Bharat Strategix partners with governments, institutions, corporations, and investors
+          to solve complex challenges, unlock growth opportunities, and create lasting,
+          measurable impact across 24+ industries.
+        </p>
+        <div class="hero-actions">
+          <a href="industries.html" class="btn btn-cr" id="btn-explore">
+            Explore Industries
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#services" class="btn btn-ghost" id="btn-svc">Our Services</a>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-num"><span class="counter" data-target="24">0</span><sup>+</sup></div>
+          <div class="stat-label">Industry Sectors</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num"><span class="counter" data-target="300">0</span><sup>+</sup></div>
+          <div class="stat-label">Domain Areas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num"><span class="counter" data-target="500">0</span><sup>+</sup></div>
+          <div class="stat-label">Clients Served</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num"><span class="counter" data-target="15">0</span><sup>+</sup></div>
+          <div class="stat-label">Years of Excellence</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-ticker">
+    <div class="ticker-track" id="ticker-track"></div>
+  </div>
+</section>
+
+<!-- ─── MANIFESTO ─────────────────────────────────── -->
+<div id="manifesto">
+  <!-- Floating 3D CSS shapes -->
+  <div class="float-shape" style="width:80px;height:80px;top:10%;right:8%;animation-delay:0s;animation-duration:12s;transform:rotate(15deg)"></div>
+  <div class="float-shape" style="width:50px;height:50px;bottom:15%;right:18%;animation-delay:-4s;animation-duration:9s;transform:rotate(-20deg)"></div>
+  <div class="float-shape" style="width:110px;height:110px;top:40%;right:3%;animation-delay:-6s;animation-duration:15s;border-radius:50%;"></div>
+
+  <div class="man-inner">
+    <div class="man-statement">
+      <span class="man-line"><span class="man-line-inner">We don't just</span></span>
+      <span class="man-line"><span class="man-line-inner man-em">advise.</span></span>
+      <span class="man-line"><span class="man-line-inner man-cr">We transform.</span></span>
+    </div>
+    <div class="man-cols">
+      <div class="man-col rv-up" data-delay="0">
+        <div class="man-col-num">01</div>
+        <p class="man-col-overline">Strategy</p>
+        <h3 class="man-col-title">Intelligence-Led Advisory</h3>
+        <p class="man-col-desc">Evidence-based strategy grounded in deep research, policy acumen, and sector mastery — solving the most complex challenges at national scale.</p>
+      </div>
+      <div class="man-col rv-up" data-delay="110">
+        <div class="man-col-num">02</div>
+        <p class="man-col-overline">Technology</p>
+        <h3 class="man-col-title">Digital-First Transformation</h3>
+        <p class="man-col-desc">Embedding AI, digital systems, and data intelligence to create technology-enabled institutions that operate at 21st-century speed and scale.</p>
+      </div>
+      <div class="man-col rv-up" data-delay="220">
+        <div class="man-col-num">03</div>
+        <p class="man-col-overline">Impact</p>
+        <h3 class="man-col-title">Measurable, Lasting Outcomes</h3>
+        <p class="man-col-desc">Every engagement anchored in tangible outcomes — from policies enacted to digital systems deployed to thousands of livelihoods transformed.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SERVICES (3D FLIP CARDS) ─────────────────── -->
+<section id="services">
+  <div class="srv-inner">
+    <div class="srv-header">
+      <div>
+        <p class="srv-overline">Our Services</p>
+        <h2 class="srv-title rv-up">End-to-End Advisory<br/>Across Every Domain.</h2>
+      </div>
+      <p class="srv-desc rv-right">Hover over a card to flip it and explore our approach. From strategic vision to ground-level execution — fully integrated consulting.</p>
+    </div>
+    <div class="srv-cards" id="srv-cards">
+      <!-- Generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ─── INDUSTRIES PREVIEW ────────────────────────── -->
+<section id="ind-preview">
+  <div class="ind-prev-inner">
+    <div class="ind-prev-header">
+      <div>
+        <p class="ip-overline">Our Practice Areas</p>
+        <h2 class="ip-title rv-up">One Firm.<br/>24 Industries.</h2>
+      </div>
+      <p class="ip-desc rv-right">Multidisciplinary teams with deep sector knowledge — from governance, healthcare, and infrastructure to AI, clean energy, and global trade.</p>
+    </div>
+    <div class="ind-prev-grid" id="ind-prev-grid"></div>
+    <div class="ind-prev-cta">
+      <a href="industries.html" class="btn btn-ghost" id="btn-all-ind">
+        View All 24 Industries
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── IMPACT NUMBERS ────────────────────────────── -->
+<section id="impact">
+  <div class="impact-inner">
+    <p class="impact-overline rv">Our Impact in Numbers</p>
+    <div class="impact-nums">
+      <div class="imp-num-item rv-up">
+        <div class="imp-num"><span class="counter" data-target="24">0</span><sup>+</sup></div>
+        <div class="imp-label">Industry Sectors</div>
+      </div>
+      <div class="imp-num-item rv-up" data-delay="100">
+        <div class="imp-num"><span class="counter" data-target="300">0</span><sup>+</sup></div>
+        <div class="imp-label">Domain Areas</div>
+      </div>
+      <div class="imp-num-item rv-up" data-delay="200">
+        <div class="imp-num"><span class="counter" data-target="500">0</span><sup>+</sup></div>
+        <div class="imp-label">Clients Served</div>
+      </div>
+      <div class="imp-num-item rv-up" data-delay="300">
+        <div class="imp-num"><span class="counter" data-target="15">0</span><sup>+</sup></div>
+        <div class="imp-label">Years of Excellence</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── APPROACH ──────────────────────────────────── -->
+<section id="approach">
+  <div class="app-inner">
+    <div class="app-header rv-up">
+      <p class="app-overline">Our Approach</p>
+      <h2 class="app-title">From Strategy to<br/>Measurable Impact.</h2>
+    </div>
+    <div class="steps-track">
+      <div class="step">
+        <div class="step-dot">01</div>
+        <p class="step-label">Understand</p>
+        <h3 class="step-title">Deep Diagnostics</h3>
+        <p class="step-desc">Comprehensive research, stakeholder consultations, and baseline studies to understand the full challenge landscape.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">02</div>
+        <p class="step-label">Design</p>
+        <h3 class="step-title">Strategy Architecture</h3>
+        <p class="step-desc">Evidence-based strategy and solution design — tailored to context, sector, and all stakeholder needs.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">03</div>
+        <p class="step-label">Execute</p>
+        <h3 class="step-title">Program Delivery</h3>
+        <p class="step-desc">Rigorous implementation through PMUs, PMC frameworks, and dedicated teams embedded with clients on the ground.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">04</div>
+        <p class="step-label">Measure</p>
+        <h3 class="step-title">Impact Assessment</h3>
+        <p class="step-desc">Robust MEL frameworks tracking outcomes against defined targets, SDG alignment, and long-term sustainability metrics.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── EXPERTISE MARQUEE ─────────────────────────── -->
+<section id="marquee-sec">
+  <div class="mq-header rv-up">
+    <p class="mq-overline">Cross-Sector Capabilities</p>
+    <h2 class="mq-title">Our expertise spans<br/>every domain.</h2>
+  </div>
+  <div class="mq-row"><div class="mq-track" id="mq-row1"></div></div>
+  <div style="height:10px"></div>
+  <div class="mq-row"><div class="mq-track" id="mq-row2"></div></div>
+</section>
+
+<!-- ─── CTA ───────────────────────────────────────── -->
+<section id="cta-section">
+  <div class="cta-inner">
+    <p class="cta-overline rv">Ready to Begin?</p>
+    <h2 class="cta-title rv-up">Ready to<br/><em>Transform?</em></h2>
+    <p class="cta-desc rv-up" data-delay="120">
+      Let's build the future of India's industries together. Our teams are ready to partner with you on your most complex and critical challenges.
+    </p>
+    <div class="cta-actions rv-up" data-delay="240">
+      <a href="mailto:info@bharatstrategix.com" class="btn btn-cr" id="btn-contact">Get in Touch</a>
+      <a href="industries.html" class="btn btn-ghost" id="btn-ind">Explore Industries</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────── -->
+<footer id="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="fb-row">
+          <div class="fb-logo-box">
+            <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" fill="white" opacity="0.95"/><rect x="11" y="2" width="7" height="7" fill="white" opacity="0.48"/><rect x="2" y="11" width="7" height="7" fill="white" opacity="0.48"/><rect x="11" y="11" width="7" height="7" fill="white" opacity="0.88"/></svg>
+          </div>
+          <span class="fb-brand-name">Bharat Strategix</span>
+        </div>
+        <p class="fb-desc">Transforming industries, empowering institutions, and building nations through evidence-based strategy and outcome-driven consulting across India and globally.</p>
+        <p class="fb-motto">&ldquo;Strategy that Transforms. Impact that Endures.&rdquo;</p>
+      </div>
+      <div>
+        <p class="fc-title">Key Sectors</p>
+        <ul class="fc-list">
+          <li><a href="industries.html">Government &amp; Governance</a></li>
+          <li><a href="industries.html">Healthcare &amp; Life Sciences</a></li>
+          <li><a href="industries.html">Manufacturing &amp; Industry 4.0</a></li>
+          <li><a href="industries.html">AI &amp; Deep Technologies</a></li>
+          <li><a href="industries.html">Infrastructure &amp; Smart Cities</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fc-title">Services</p>
+        <ul class="fc-list">
+          <li><a href="#services">Strategy &amp; Management</a></li>
+          <li><a href="#services">Digital Transformation</a></li>
+          <li><a href="#services">Program Management</a></li>
+          <li><a href="#approach">ESG &amp; Sustainability</a></li>
+          <li><a href="#approach">Research &amp; Analytics</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fc-title">Connect</p>
+        <ul class="fc-list">
+          <li><a href="mailto:info@bharatstrategix.com">info@bharatstrategix.com</a></li>
+          <li><a href="#">New Delhi, India</a></li>
+          <li><a href="#">LinkedIn</a></li>
+          <li><a href="#">Twitter / X</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="fc-copy">&copy; 2024 Bharat Strategix. All rights reserved.</p>
+      <div class="fc-btm-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- THREE.JS CDN -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.157.0/build/three.min.js"></script>
+
+<!-- HOME.JS -->
+<script src="home.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   THREE.JS — 3D GLOBE SCENE
+═══════════════════════════════════════════════════ */
+(function initGlobe() {
+  const canvas = document.getElementById('hero-canvas');
+  if (!canvas || !window.THREE) return;
+
+  const W = () => window.innerWidth;
+  const H = () => window.innerHeight;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(W(), H());
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(58, W() / H(), 0.1, 200);
+  camera.position.set(1.5, 0, 6);
+
+  /* ── PARTICLE SPHERE (Fibonacci distribution) ── */
+  const N = 2400;
+  const pos = new Float32Array(N * 3);
+  const col = new Float32Array(N * 3);
+  const R = 2.4;
+
+  for (let i = 0; i < N; i++) {
+    const phi   = Math.acos(-1 + (2 * i) / N);
+    const theta = Math.sqrt(N * Math.PI) * phi;
+    pos[i*3]   = R * Math.sin(phi) * Math.cos(theta);
+    pos[i*3+1] = R * Math.sin(phi) * Math.sin(theta);
+    pos[i*3+2] = R * Math.cos(phi);
+    // Colors: ~92% white/cream, ~8% crimson
+    const cr = Math.random() < 0.08;
+    col[i*3]   = cr ? 196/255 : 0.84;
+    col[i*3+1] = cr ? 30/255  : 0.88;
+    col[i*3+2] = cr ? 58/255  : 1.00;
+  }
+
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  pGeo.setAttribute('color',    new THREE.BufferAttribute(col, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.028, vertexColors: true, transparent: true, opacity: 0.75, sizeAttenuation: true });
+  const globe = new THREE.Points(pGeo, pMat);
+  scene.add(globe);
+
+  /* ── GEODESIC WIREFRAME OVERLAY ── */
+  const icoGeo = new THREE.IcosahedronGeometry(R + 0.02, 4);
+  const icoMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.025 });
+  const ico = new THREE.Mesh(icoGeo, icoMat);
+  scene.add(ico);
+
+  /* ── ORBITAL RINGS ── */
+  function makeRing(rx, ry, rz, opacity) {
+    const g = new THREE.TorusGeometry(R + 0.1, 0.007, 2, 180);
+    const m = new THREE.MeshBasicMaterial({ color: 0xC41E3A, transparent: true, opacity });
+    const mesh = new THREE.Mesh(g, m);
+    mesh.rotation.set(rx, ry, rz);
+    scene.add(mesh);
+    return mesh;
+  }
+  const ring1 = makeRing(Math.PI / 2, 0, 0, 0.28);
+  const ring2 = makeRing(Math.PI / 3, Math.PI / 4, 0, 0.20);
+  const ring3 = makeRing(0.2, 0, Math.PI / 5, 0.16);
+
+  /* ── FLOATING BACKGROUND SHAPES ── */
+  function makeShape(geo, x, y, z, op) {
+    const edges = new THREE.EdgesGeometry(geo);
+    const mat   = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: op });
+    const lines = new THREE.LineSegments(edges, mat);
+    lines.position.set(x, y, z);
+    scene.add(lines);
+    return lines;
+  }
+  const sh1 = makeShape(new THREE.OctahedronGeometry(0.55, 0), -5.5, 2.0, -3, 0.08);
+  const sh2 = makeShape(new THREE.TetrahedronGeometry(0.45, 0),  5.0, -1.5, -4, 0.07);
+  const sh3 = makeShape(new THREE.IcosahedronGeometry(0.35, 0), -4.0, -2.5, -2, 0.06);
+  const sh4 = makeShape(new THREE.OctahedronGeometry(0.3, 0),    5.5,  2.5, -5, 0.05);
+
+  /* ── GOLD PARTICLE RING (equatorial accent) ── */
+  const ringPtN = 160;
+  const ringPtPos = new Float32Array(ringPtN * 3);
+  for (let i = 0; i < ringPtN; i++) {
+    const a = (i / ringPtN) * Math.PI * 2;
+    const rr = R + 0.4 + (Math.random() - 0.5) * 0.12;
+    ringPtPos[i*3]   = rr * Math.cos(a);
+    ringPtPos[i*3+1] = (Math.random() - 0.5) * 0.15;
+    ringPtPos[i*3+2] = rr * Math.sin(a);
+  }
+  const rpGeo = new THREE.BufferGeometry();
+  rpGeo.setAttribute('position', new THREE.BufferAttribute(ringPtPos, 3));
+  const rpMat = new THREE.PointsMaterial({ size: 0.04, color: 0xD4AF52, transparent: true, opacity: 0.6 });
+  const ringPts = new THREE.Points(rpGeo, rpMat);
+  scene.add(ringPts);
+
+  /* ── MOUSE TRACKING ── */
+  let mx = 0, my = 0, tmx = 0, tmy = 0;
+  document.addEventListener('mousemove', e => {
+    mx = (e.clientX / window.innerWidth  - 0.5);
+    my = (e.clientY / window.innerHeight - 0.5);
+  });
+
+  /* ── ANIMATION ── */
+  let autoY = 0;
+  let scrollY = 0;
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    // Don't animate if hero is scrolled far away
+    if (scrollY > window.innerHeight * 1.2) return;
+
+    autoY += 0.0025;
+
+    // Smooth mouse lag
+    tmx += (mx - tmx) * 0.04;
+    tmy += (my - tmy) * 0.04;
+
+    globe.rotation.y = autoY + tmx * 0.8;
+    globe.rotation.x = tmy * 0.55;
+
+    ico.rotation.y = autoY + tmx * 0.8;
+    ico.rotation.x = tmy * 0.55;
+
+    // Rings counter-rotate slightly
+    ring1.rotation.y = autoY * 0.5;
+    ring2.rotation.z = -autoY * 0.35;
+    ring3.rotation.x = autoY * 0.4;
+
+    // Ring particles follow globe
+    ringPts.rotation.y = autoY * 0.8 + tmx * 0.6;
+    ringPts.rotation.x = tmy * 0.3;
+
+    // Floating shapes
+    sh1.rotation.x += 0.004; sh1.rotation.y += 0.003;
+    sh2.rotation.y -= 0.005; sh2.rotation.z += 0.002;
+    sh3.rotation.z += 0.003; sh3.rotation.x -= 0.004;
+    sh4.rotation.y += 0.004; sh4.rotation.x += 0.003;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  /* ── RESIZE ── */
+  window.addEventListener('resize', () => {
+    renderer.setSize(W(), H());
+    camera.aspect = W() / H();
+    camera.updateProjectionMatrix();
+  });
+})();
+
+/* ═══════════════════════════════════════════════════
+   SERVICE CARDS DATA & RENDER
+═══════════════════════════════════════════════════ */
+const SERVICES = [
+  {
+    icon: '🎯', num: '01',
+    title: 'Strategy & Management Consulting',
+    desc: 'Evidence-based strategy grounded in deep sector research, policy acumen, and global benchmarking.',
+    list: ['Corporate & Business Strategy','Policy Design & Reform','Competitive Benchmarking','Market Entry & Expansion','Organizational Design & Transformation'],
+    backTitle: 'Our Strategic Methodology',
+    backItems: [
+      'Problem Diagnosis & Scoping',
+      'Hypothesis-Driven Research',
+      'Stakeholder Mapping & Alignment',
+      'Solution Design & Implementation Roadmap',
+      'Change Management & Adoption Planning'
+    ]
+  },
+  {
+    icon: '💻', num: '02',
+    title: 'Digital & Technology Transformation',
+    desc: 'Embedding AI, digital systems, and data intelligence to build 21st-century institutions at scale.',
+    list: ['AI & Machine Learning Implementation','Digital Public Infrastructure','ERP & Enterprise Systems','Cybersecurity Frameworks','Data Governance & Analytics'],
+    backTitle: 'Technology Domains',
+    backItems: [
+      'Generative AI & LLM Applications',
+      'Cloud Architecture & Migration',
+      'Digital Twin Systems',
+      'IoT & Edge Computing',
+      'Blockchain & DPI Solutions'
+    ]
+  },
+  {
+    icon: '🚀', num: '03',
+    title: 'Program Management & Delivery',
+    desc: 'Rigorous program execution through embedded PMUs, PMC frameworks, and dedicated delivery teams.',
+    list: ['Program Management Units (PMU)','Project Management Consulting (PMC)','Mission Mode Project Delivery','Monitoring, Evaluation & Learning','Capacity Building Programs'],
+    backTitle: 'Our PMU Model',
+    backItems: [
+      'Embedded Expert Teams On-Ground',
+      'Real-Time Dashboards & Analytics',
+      'Risk, Issue & Change Management',
+      'Stakeholder Communication & Reporting',
+      'Outcome, Impact & MEL Frameworks'
+    ]
+  }
+];
+
+const srvGrid = document.getElementById('srv-cards');
+if (srvGrid) {
+  SERVICES.forEach(s => {
+    const wrap = document.createElement('div');
+    wrap.className = 'srv-flip-wrap rv-up';
+
+    const inner = document.createElement('div');
+    inner.className = 'srv-flip';
+
+    // FRONT
+    const front = document.createElement('div');
+    front.className = 'srv-front';
+    front.innerHTML = `
+      <div class="sf-num">${s.num}</div>
+      <div class="sf-icon">${s.icon}</div>
+      <h3 class="sf-title">${s.title}</h3>
+      <p class="sf-desc">${s.desc}</p>
+      <ul class="sf-list">${s.list.map(i=>`<li>${i}</li>`).join('')}</ul>
+      <p class="sf-flip-hint">Hover to flip ↻</p>
+    `;
+
+    // BACK
+    const back = document.createElement('div');
+    back.className = 'srv-back';
+    back.innerHTML = `
+      <p class="sb-eyebrow">Deep Dive</p>
+      <h3 class="sb-title">${s.backTitle}</h3>
+      <ul class="sb-list">${s.backItems.map(i=>`<li>${i}</li>`).join('')}</ul>
+      <div class="sb-foot">Hover away to return ↩</div>
+    `;
+
+    inner.appendChild(front);
+    inner.appendChild(back);
+    wrap.appendChild(inner);
+    srvGrid.appendChild(wrap);
+  });
+
+  // Bind hover cursor for flip wraps
+  document.querySelectorAll('.srv-flip-wrap').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   3D TILT — industry preview cards
+═══════════════════════════════════════════════════ */
+function bind3DTilt(selector, maxTilt = 12) {
+  document.querySelectorAll(selector).forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width  - 0.5;
+      const y = (e.clientY - r.top)  / r.height - 0.5;
+      card.style.transform = `perspective(800px) rotateX(${-y*maxTilt}deg) rotateY(${x*maxTilt}deg) translateZ(10px)`;
+      card.style.transition = 'transform 0.1s linear';
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+      card.style.transition = 'transform 0.6s cubic-bezier(0.34,1.56,0.64,1), background 0.3s, border-color 0.3s, box-shadow 0.3s';
+    });
+  });
+}
+
+// Apply tilt after ind-prev-grid is built (home.js does it, so use MO)
+const tiltObs = new MutationObserver(() => {
+  bind3DTilt('.ip-card', 10);
+  bind3DTilt('.stat-card', 8);
+  tiltObs.disconnect();
+});
+const grid = document.getElementById('ind-prev-grid');
+if (grid) tiltObs.observe(grid, { childList: true });
+
+// Stat cards tilt on load
+document.querySelectorAll('.stat-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width  - 0.5;
+    const y = (e.clientY - r.top)  / r.height - 0.5;
+    card.style.transform = `perspective(600px) rotateX(${-y*8}deg) rotateY(${x*8}deg) translateX(-8px) translateZ(8px)`;
+    card.style.transition = 'transform 0.1s linear';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.transition = 'transform 0.5s cubic-bezier(0.34,1.56,0.64,1), background 0.25s, border-color 0.25s, box-shadow 0.25s';
+  });
+});
+
+/* ═══════════════════════════════════════════════════
+   SCROLL PARALLAX — hero 3D layers on scroll
+═══════════════════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  const heroH = document.getElementById('hero')?.offsetHeight || 800;
+  if (sy > heroH) return;
+  const pct = sy / heroH;
+
+  // Parallax: overlay deepens, copy shifts up slightly
+  const ov = document.getElementById('hero-overlay');
+  if (ov) ov.style.opacity = 1 + pct * 0.3;
+
+  const copy = document.querySelector('.hero-copy');
+  if (copy) copy.style.transform = `translateY(${pct * 60}px)`;
+
+  const panel = document.querySelector('.hero-stats');
+  if (panel) panel.style.transform = `translateY(${pct * 30}px)`;
+}, { passive: true });
+</script>
+</body>
+</html>

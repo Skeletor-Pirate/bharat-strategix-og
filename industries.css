@@ -1,0 +1,305 @@
+/* ═══════════════════════════════════════════════════════════
+   INDUSTRIES.CSS — Bharat Strategix Industries Page
+═══════════════════════════════════════════════════════════ */
+
+/* ── HERO ────────────────────────────────────────── */
+#ind-hero {
+  background: var(--ox);
+  padding: 140px 52px 100px;
+  position: relative; overflow: hidden;
+  min-height: 65vh; display: flex; align-items: center;
+}
+.ind-hero-wm {
+  position: absolute; right: -20px; bottom: -60px;
+  font-family: var(--serif); font-size: 380px; font-weight: 900;
+  color: rgba(255,255,255,0.025); line-height: 1;
+  user-select: none; pointer-events: none;
+}
+.ind-hero-inner { max-width: 1280px; margin: 0 auto; width: 100%; }
+.ih-eyebrow {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+  opacity: 0; animation: fadeInUp 0.8s var(--ease-out) 0.4s forwards;
+}
+.ih-eyebrow-line { width: 30px; height: 1px; background: var(--cr); display: block; }
+.ih-eyebrow-text { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-lt); }
+.ind-hero-title {
+  font-family: var(--serif);
+  font-size: clamp(40px, 5.5vw, 80px);
+  font-weight: 900; color: #fff;
+  line-height: 1.05; letter-spacing: -0.03em;
+  margin-bottom: 24px;
+}
+.ind-hero-title .tl { display: block; overflow: hidden; }
+.ind-hero-title .ti {
+  display: block; opacity: 0; transform: translateY(108%);
+  animation: slideUp 0.85s var(--ease-out) both;
+}
+.ind-hero-title .tl:nth-child(1) .ti { animation-delay: 0.5s; }
+.ind-hero-title .tl:nth-child(2) .ti { animation-delay: 0.65s; }
+.ind-hero-desc {
+  font-size: 15px; font-weight: 300;
+  color: rgba(255,255,255,0.52); line-height: 1.9;
+  max-width: 540px; margin-bottom: 40px;
+  opacity: 0; animation: fadeInUp 0.9s var(--ease-out) 0.85s forwards;
+}
+.ind-hero-stats {
+  display: flex; gap: 40px; flex-wrap: wrap;
+  opacity: 0; animation: fadeInUp 0.9s var(--ease-out) 1s forwards;
+}
+.ih-stat { }
+.ih-stat-num {
+  font-family: var(--serif); font-size: 38px; font-weight: 900;
+  color: #fff; line-height: 1;
+}
+.ih-stat-num sup { font-size: 20px; color: var(--cr); vertical-align: super; }
+.ih-stat-label { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.30); margin-top: 4px; }
+.ih-stat-sep { width: 1px; background: rgba(255,255,255,0.12); align-self: stretch; }
+
+/* ── SEARCH BAND ─────────────────────────────────── */
+#search-band {
+  background: var(--ox-dark);
+  padding: 34px 52px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  position: sticky; top: 64px; z-index: 100;
+}
+.sb-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; gap: 28px;
+}
+.sb-label {
+  font-family: var(--serif); font-size: 18px; font-weight: 600;
+  color: rgba(255,255,255,0.85); white-space: nowrap;
+}
+.sb-field { flex: 1; max-width: 440px; position: relative; }
+#sector-search {
+  width: 100%; padding: 11px 42px 11px 16px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 3px; color: #fff;
+  font-family: var(--sans); font-size: 13.5px;
+  outline: none; transition: all 0.2s;
+}
+#sector-search::placeholder { color: rgba(255,255,255,0.28); }
+#sector-search:focus { border-color: rgba(255,255,255,0.30); background: rgba(255,255,255,0.1); }
+.sb-icon {
+  position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  color: rgba(255,255,255,0.32); pointer-events: none;
+}
+.sb-count { font-size: 13px; color: rgba(255,255,255,0.35); white-space: nowrap; margin-left: auto; }
+.sb-count strong { color: rgba(255,255,255,0.8); font-weight: 600; }
+
+/* ── INDUSTRIES SECTION ──────────────────────────── */
+#ind-main {
+  max-width: 1280px; margin: 0 auto;
+  padding: 80px 52px;
+}
+.ind-section-hdr {
+  display: flex; align-items: flex-end;
+  justify-content: space-between; gap: 40px;
+  margin-bottom: 52px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--bdr-lt);
+}
+.ish-left {}
+.ish-overline { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cr); margin-bottom: 10px; }
+.ish-title {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 700; color: var(--ox); line-height: 1.15;
+}
+.ish-right { font-size: 13.5px; font-weight: 300; color: var(--t3); max-width: 360px; line-height: 1.8; text-align: right; }
+
+/* ── BENTO GRID ──────────────────────────────────── */
+.ind-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--bdr-lt);
+  border: 1px solid var(--bdr-lt);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 40px rgba(0,0,0,0.07);
+}
+
+/* CARD BASE */
+.ic {
+  background: var(--white);
+  padding: 36px 30px;
+  position: relative; overflow: hidden;
+  cursor: default;
+  transition: background 0.38s var(--ease), box-shadow 0.35s;
+  opacity: 0; transform: translateY(20px);
+}
+.ic.in { opacity: 1; transform: translateY(0); transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out), background 0.38s var(--ease), box-shadow 0.35s; }
+.ic.wide { grid-column: span 2; }
+.ic.hidden { display: none !important; }
+
+/* THE BIG HOVER — full Oxford Blue flip */
+.ic:hover { background: var(--ox); z-index: 2; }
+
+/* Crimson left border that reveals */
+.ic::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; width: 3px; height: 0;
+  background: var(--cr);
+  transition: height 0.42s var(--ease);
+}
+.ic:hover::before { height: 100%; }
+
+/* Card inner elements */
+.c-n { font-size: 10px; font-weight: 700; color: var(--t4); letter-spacing: 0.14em; margin-bottom: 18px; transition: color 0.38s; }
+.ic:hover .c-n { color: rgba(255,255,255,0.25); }
+
+.c-icon {
+  width: 46px; height: 46px;
+  background: var(--cream); border: 1px solid var(--bdr-lt);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 20px;
+  transition: background 0.38s, border-color 0.38s;
+}
+.ic:hover .c-icon { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.12); }
+
+.c-title {
+  font-family: var(--serif); font-size: 16px; font-weight: 700;
+  color: var(--ox); line-height: 1.35; margin-bottom: 9px;
+  transition: color 0.38s;
+}
+.ic:hover .c-title { color: #fff; }
+
+.c-sub {
+  font-size: 12px; font-weight: 300;
+  color: var(--t3); line-height: 1.7; margin-bottom: 18px;
+  transition: color 0.38s;
+}
+.ic:hover .c-sub { color: rgba(255,255,255,0.46); }
+
+/* Tags — animate in on hover */
+.c-tags {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: max-height 0.42s var(--ease), opacity 0.35s;
+  margin-bottom: 0;
+}
+.ic:hover .c-tags { max-height: 240px; opacity: 1; margin-bottom: 18px; }
+
+.ctag {
+  padding: 3px 9px;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 2px; font-size: 10px; font-weight: 500;
+  color: rgba(255,255,255,0.6);
+  transition: all 0.18s; cursor: default;
+}
+.ctag:hover { background: rgba(196,30,58,0.2); border-color: rgba(196,30,58,0.35); color: #fff; }
+
+.c-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 16px; margin-top: 18px;
+  border-top: 1px solid var(--bdr-lt);
+  transition: border-color 0.38s;
+}
+.ic:hover .c-foot { border-color: rgba(255,255,255,0.08); }
+
+.c-count { font-size: 10.5px; color: var(--t4); font-weight: 400; transition: color 0.38s; }
+.ic:hover .c-count { color: rgba(255,255,255,0.28); }
+
+.c-arr {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--bdr);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.35s var(--ease);
+}
+.c-arr svg { width: 11px; height: 11px; color: var(--t4); transition: all 0.35s; }
+.ic:hover .c-arr { background: var(--cr); border-color: var(--cr); }
+.ic:hover .c-arr svg { color: #fff; transform: rotate(45deg); }
+
+/* ── CROSS-SECTOR ────────────────────────────────── */
+#cross-sector {
+  background: var(--ox);
+  padding: 100px 52px;
+  position: relative; overflow: hidden;
+}
+#cross-sector::before {
+  content: 'EXPERTISE';
+  position: absolute; right: -30px; top: 50%; transform: translateY(-50%);
+  font-family: var(--serif); font-size: 200px; font-weight: 900;
+  color: rgba(255,255,255,0.025); line-height: 1;
+  user-select: none; pointer-events: none; white-space: nowrap;
+}
+.cs-inner { max-width: 1280px; margin: 0 auto; }
+.cs-hdr {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: end;
+  margin-bottom: 64px; padding-bottom: 48px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.cs-title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.5vw, 48px);
+  font-weight: 700; color: #fff; line-height: 1.12;
+}
+.cs-title em { font-style: italic; color: rgba(255,255,255,0.38); }
+.cs-desc { font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.48); line-height: 1.95; }
+
+/* Expertise as large list */
+.exp-list { display: flex; flex-direction: column; }
+.exp-item {
+  display: flex; align-items: center; gap: 22px;
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  transition: all 0.22s; cursor: default;
+  opacity: 0; transform: translateX(-20px);
+}
+.exp-item.in { opacity: 1; transform: translateX(0); transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out), all 0.22s; }
+.exp-item:first-child { border-top: 1px solid rgba(255,255,255,0.06); }
+.exp-item:hover { padding-left: 12px; background: rgba(255,255,255,0.025); }
+.exp-n { font-family: var(--serif); font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.18); font-style: italic; min-width: 32px; }
+.exp-name { flex: 1; font-size: 15px; font-weight: 400; color: rgba(255,255,255,0.7); transition: color 0.2s; }
+.exp-item:hover .exp-name { color: #fff; }
+.exp-arrow { color: rgba(255,255,255,0.18); transition: all 0.22s; }
+.exp-item:hover .exp-arrow { color: var(--cr); transform: translateX(6px); }
+
+/* ── MISSION ─────────────────────────────────────── */
+#mission {
+  background: var(--cr);
+  padding: 110px 52px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+#mission::before {
+  content: '"';
+  position: absolute; left: 24px; top: -28px;
+  font-family: var(--serif); font-size: 340px; font-weight: 900;
+  color: rgba(255,255,255,0.07); line-height: 1;
+  user-select: none; pointer-events: none;
+}
+.mission-inner { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+.m-over { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 30px; }
+.m-quote {
+  font-family: var(--serif);
+  font-size: clamp(24px, 3.5vw, 42px);
+  font-weight: 400; color: #fff; line-height: 1.45; margin-bottom: 40px;
+}
+.m-quote em { font-style: italic; color: rgba(255,255,255,0.6); }
+.m-line { width: 40px; height: 1.5px; background: rgba(255,255,255,0.3); margin: 0 auto 22px; }
+.m-attr { font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,0.65); }
+.m-attr strong { color: #fff; font-weight: 700; }
+
+/* ── RESPONSIVE: Industries ──────────────────────── */
+@media (max-width: 1060px) {
+  .ind-grid { grid-template-columns: repeat(2,1fr); }
+  .ic.wide { grid-column: span 1; }
+  .cs-hdr { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (max-width: 860px) {
+  #ind-hero { padding: 120px 22px 72px; }
+  #search-band { padding: 24px 22px; }
+  .sb-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .sb-field { max-width: 100%; width: 100%; }
+  #ind-main { padding: 56px 22px; }
+  .ind-section-hdr { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .ish-right { text-align: left; max-width: 100%; }
+  .ind-grid { grid-template-columns: 1fr; }
+  #cross-sector { padding: 72px 22px; }
+  #mission { padding: 80px 22px; }
+  .ind-hero-stats { gap: 24px; }
+}

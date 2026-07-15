@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Industries & Sectors We Serve | Bharat Strategix</title>
+  <meta name="description" content="Bharat Strategix serves 24+ industries — from governance and healthcare to AI and clean energy. Explore our full sector coverage."/>
+  <link rel="stylesheet" href="global.css"/>
+  <link rel="stylesheet" href="industries.css"/>
+  <style>
+/* ── THREE.JS HERO CANVAS ──────────────────── */
+#ind-hero { position: relative; overflow: hidden; }
+#ind-hero-canvas {
+  position: absolute; inset: 0;
+  z-index: 0; pointer-events: none;
+}
+#ind-hero-overlay {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(120deg,
+    rgba(0,21,48,0.96) 0%,
+    rgba(0,21,48,0.82) 50%,
+    rgba(0,21,48,0.50) 80%,
+    transparent 100%);
+}
+.ind-hero-inner { position: relative; z-index: 2; }
+
+/* ── 3D DEPTH on industry cards ────────────── */
+.ic {
+  transform-style: preserve-3d;
+  will-change: transform, background;
+}
+.ic:hover {
+  box-shadow:
+    0 12px 40px rgba(0,33,71,0.25),
+    0 0 0 1px rgba(196,30,58,0.2);
+}
+
+/* ── CARD count badge ──────────────────────── */
+.c-badge {
+  position: absolute; top: 12px; right: 14px;
+  padding: 3px 8px;
+  background: var(--cream); border-radius: 20px;
+  font-size: 10px; font-weight: 700;
+  color: var(--t3); letter-spacing: 0.06em;
+  transition: background 0.38s, color 0.38s;
+}
+.ic:hover .c-badge { background: rgba(196,30,58,0.2); color: rgba(255,255,255,0.7); }
+
+/* ── FEATURED (wide) CARD extra styling ──── */
+.ic.wide .c-title { font-size: 19px; }
+.ic.wide .c-sub   { max-width: 480px; }
+
+/* ── EXPAND panel (click to expand tags) ──── */
+.ic.expanded .c-tags { max-height: 320px !important; opacity: 1 !important; margin-bottom: 18px !important; }
+.c-expand-btn {
+  display: none; /* Show on mobile */
+  background: none; border: 1px solid var(--bdr);
+  border-radius: 2px; padding: 4px 10px;
+  font-size: 10.5px; font-weight: 600;
+  color: var(--t2); cursor: pointer;
+  transition: all 0.2s;
+}
+
+/* ── FILTER CHIPS ──────────────────────────── */
+#filter-strip {
+  background: var(--white);
+  border-bottom: 1px solid var(--bdr-lt);
+  padding: 16px 52px;
+  position: sticky; top: 120px; z-index: 90;
+}
+.filter-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.filter-inner::-webkit-scrollbar { display: none; }
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 14px; border-radius: 20px;
+  font-size: 11.5px; font-weight: 500;
+  border: 1px solid var(--bdr); background: var(--warm);
+  color: var(--t2); cursor: pointer; white-space: nowrap;
+  transition: all 0.2s;
+}
+.filter-chip:hover { border-color: var(--ox); color: var(--ox); }
+.filter-chip.active { background: var(--ox); color: #fff; border-color: var(--ox); }
+.filter-chip.cr-chip.active { background: var(--cr); border-color: var(--cr); }
+
+/* ── 3D TILT on cards ──────────────────────── */
+.ic { cursor: default; }
+
+/* ── NO RESULTS ────────────────────────────── */
+#no-results {
+  display: none;
+  grid-column: 1 / -1;
+  padding: 80px 30px;
+  text-align: center;
+  color: var(--t3);
+}
+#no-results h3 { font-family: var(--serif); font-size: 28px; color: var(--ox); margin-bottom: 10px; }
+
+/* ── BACK TO HOME link ─────────────────────── */
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: rgba(255,255,255,0.5); margin-bottom: 28px;
+  transition: color 0.2s;
+}
+.back-link:hover { color: #fff; }
+.back-link svg { transform: rotate(180deg); }
+
+/* ── SEARCH BAND: make sticky work below nav ─ */
+#search-band { top: 64px; }
+
+/* ── HERO stat separators ──────────────────── */
+.ih-stat-sep { display: block; width: 1px; background: rgba(255,255,255,0.12); align-self: stretch; }
+
+/* ── IND HERO TITLE 3D depth ───────────────── */
+.ind-hero-title {
+  text-shadow:
+    0 2px 6px rgba(0,0,0,0.5),
+    0 8px 24px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body class="loading">
+
+<!-- PAGE OVERLAY -->
+<div id="page-overlay"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">B<em>S</em></div>
+  <div class="ld-bar-track"><div class="ld-bar"></div></div>
+  <p class="ld-text">Bharat Strategix · 24 Industries</p>
+</div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- SECTION DOTS -->
+<div id="sdots">
+  <div class="sdot wh active" data-label="Hero"></div>
+  <div class="sdot wh"       data-label="Browse"></div>
+  <div class="sdot"          data-label="Industries"></div>
+  <div class="sdot wh"       data-label="Expertise"></div>
+  <div class="sdot wh"       data-label="Mission"></div>
+</div>
+
+<!-- ─── NAV ─────────────────────────────────────── -->
+<nav id="nav" class="dark">
+  <a href="index.html" class="nav-brand">
+    <div class="n-logo-box">
+      <svg viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="2" width="7" height="7" fill="white" opacity="0.95"/>
+        <rect x="11" y="2" width="7" height="7" fill="white" opacity="0.48"/>
+        <rect x="2" y="11" width="7" height="7" fill="white" opacity="0.48"/>
+        <rect x="11" y="11" width="7" height="7" fill="white" opacity="0.88"/>
+      </svg>
+    </div>
+    <span class="n-brand-name">Bharat Strategix</span>
+    <span class="n-sep"></span>
+    <span class="n-brand-sub">Strategic Consulting</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="index.html#services">Services</a></li>
+    <li><a href="industries.html" class="active-pg">Industries</a></li>
+    <li><a href="index.html#approach">Approach</a></li>
+    <li><a href="index.html#cta-section" class="n-cta">Get in Touch</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────── -->
+<div id="ind-hero">
+  <canvas id="ind-hero-canvas"></canvas>
+  <div id="ind-hero-overlay"></div>
+
+  <div class="ind-hero-inner">
+    <a href="index.html" class="back-link" id="back-home">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Back to Home
+    </a>
+    <div class="ih-eyebrow">
+      <span class="ih-eyebrow-line"></span>
+      <span class="ih-eyebrow-text">Our Practice Areas</span>
+    </div>
+    <h1 class="ind-hero-title">
+      <span class="tl"><span class="ti">Industries &amp; Sectors</span></span>
+      <span class="tl"><span class="ti">We Serve.</span></span>
+    </h1>
+    <p class="ind-hero-desc">
+      Bharat Strategix brings multidisciplinary expertise across 24 industries — from governance, healthcare,
+      and infrastructure to AI, energy, and global trade — delivering transformational outcomes at every scale.
+    </p>
+    <div class="ind-hero-stats">
+      <div class="ih-stat">
+        <div class="ih-stat-num"><span class="counter" data-target="24">0</span><sup>+</sup></div>
+        <div class="ih-stat-label">Industry Sectors</div>
+      </div>
+      <div class="ih-stat-sep"></div>
+      <div class="ih-stat">
+        <div class="ih-stat-num"><span class="counter" data-target="300">0</span><sup>+</sup></div>
+        <div class="ih-stat-label">Domain Areas</div>
+      </div>
+      <div class="ih-stat-sep"></div>
+      <div class="ih-stat">
+        <div class="ih-stat-num"><span class="counter" data-target="500">0</span><sup>+</sup></div>
+        <div class="ih-stat-label">Clients Served</div>
+      </div>
+    </div>
+  </div>
+  <div class="ind-hero-wm" aria-hidden="true">24</div>
+</div>
+
+<!-- ─── SEARCH BAND ───────────────────────────────── -->
+<div id="search-band" role="search">
+  <div class="sb-inner">
+    <span class="sb-label">Browse Sectors</span>
+    <div class="sb-field">
+      <input type="search" id="sector-search" placeholder="Search sector, topic or keyword…" aria-label="Search sectors" autocomplete="off"/>
+      <svg class="sb-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+    <p class="sb-count">Showing <strong id="cnt">24</strong> of 24 sectors</p>
+  </div>
+</div>
+
+<!-- ─── FILTER CHIPS ──────────────────────────────── -->
+<div id="filter-strip">
+  <div class="filter-inner">
+    <span class="filter-chip active" data-filter="all">All 24</span>
+    <span class="filter-chip" data-filter="government">Government</span>
+    <span class="filter-chip" data-filter="technology">Technology</span>
+    <span class="filter-chip" data-filter="infrastructure">Infrastructure</span>
+    <span class="filter-chip" data-filter="healthcare">Healthcare</span>
+    <span class="filter-chip" data-filter="energy">Energy</span>
+    <span class="filter-chip" data-filter="finance">Finance</span>
+    <span class="filter-chip" data-filter="agriculture">Agriculture</span>
+    <span class="filter-chip" data-filter="social">Social</span>
+    <span class="filter-chip" data-filter="defence">Defence</span>
+    <span class="filter-chip" data-filter="research">Research</span>
+  </div>
+</div>
+
+<!-- ─── INDUSTRIES GRID ───────────────────────────── -->
+<div id="ind-main">
+  <div class="ind-section-hdr">
+    <div class="ih-left">
+      <p class="ish-overline">Our Practice Areas</p>
+      <h2 class="ish-title rv-up">Industries &amp; Domains<br/>We Serve</h2>
+    </div>
+    <p class="ish-right rv-right">Multidisciplinary teams with proven methodologies across 24 industries — delivering evidence-based, outcome-driven results.</p>
+  </div>
+  <div class="ind-grid" id="ind-grid">
+    <div id="no-results">
+      <h3>No sectors found</h3>
+      <p>Try a different search term or clear the filter.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ─── CROSS-SECTOR EXPERTISE ───────────────────── -->
+<section id="cross-sector">
+  <div class="cs-inner">
+    <div class="cs-hdr">
+      <div>
+        <p class="overline overline-cr rv-up" style="margin-bottom:12px">Cross-Sector Capabilities</p>
+        <h2 class="cs-title rv-up">Our Expertise<br/><em>Knows No Boundaries.</em></h2>
+      </div>
+      <p class="cs-desc rv-right">
+        Across every engagement, we integrate deep domain knowledge with proven methodologies —
+        from strategy and policy to technology and impact — delivering transformational outcomes
+        at every scale of operation.
+      </p>
+    </div>
+    <div class="exp-list" id="exp-list"></div>
+  </div>
+</section>
+
+<!-- ─── MISSION ────────────────────────────────────── -->
+<section id="mission">
+  <div class="mission-inner">
+    <p class="m-over rv">Our Commitment</p>
+    <blockquote class="m-quote rv-up">&ldquo;Creating <em>Measurable Outcomes.</em> Delivering <em>Sustainable Impact.</em> Building <em>the Future.</em>&rdquo;</blockquote>
+    <div class="m-line"></div>
+    <p class="m-attr"><strong>Bharat Strategix</strong> &mdash; Strategy that Transforms. Impact that Endures.</p>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────── -->
+<footer id="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="fb-row">
+          <div class="fb-logo-box">
+            <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" fill="white" opacity="0.95"/><rect x="11" y="2" width="7" height="7" fill="white" opacity="0.48"/><rect x="2" y="11" width="7" height="7" fill="white" opacity="0.48"/><rect x="11" y="11" width="7" height="7" fill="white" opacity="0.88"/></svg>
+          </div>
+          <span class="fb-brand-name">Bharat Strategix</span>
+        </div>
+        <p class="fb-desc">Transforming industries, empowering institutions, and building nations through evidence-based strategy and outcome-driven consulting.</p>
+        <p class="fb-motto">&ldquo;Strategy that Transforms. Impact that Endures.&rdquo;</p>
+      </div>
+      <div>
+        <p class="fc-title">Featured Sectors</p>
+        <ul class="fc-list">
+          <li><a href="#">Government &amp; Governance</a></li>
+          <li><a href="#">AI &amp; Deep Technologies</a></li>
+          <li><a href="#">Infrastructure &amp; Cities</a></li>
+          <li><a href="#">Energy &amp; Utilities</a></li>
+          <li><a href="#">Financial Services</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fc-title">Expertise</p>
+        <ul class="fc-list">
+          <li><a href="index.html#services">Strategy &amp; Management</a></li>
+          <li><a href="index.html#services">Digital Transformation</a></li>
+          <li><a href="index.html#services">Program Management</a></li>
+          <li><a href="index.html#approach">ESG &amp; Sustainability</a></li>
+          <li><a href="index.html#approach">Research &amp; Analytics</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fc-title">Connect</p>
+        <ul class="fc-list">
+          <li><a href="mailto:info@bharatstrategix.com">info@bharatstrategix.com</a></li>
+          <li><a href="#">New Delhi, India</a></li>
+          <li><a href="#">LinkedIn</a></li>
+          <li><a href="#">Twitter / X</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="fc-copy">&copy; 2024 Bharat Strategix. All rights reserved.</p>
+      <div class="fc-btm-links"><a href="#">Privacy Policy</a><a href="#">Terms of Use</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- THREE.JS CDN -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.157.0/build/three.min.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════ */
+const IND = [
+  { icon:"🏛️", n:"01", title:"Government, Public Policy & Governance",          sub:"Building agile, transparent, citizen-centric and technology-enabled governance systems.",                tags:["Central Government Ministries","State Governments","District Administrations","Municipal Corporations","Smart Cities Missions","Public Sector Enterprises (PSUs)","Development Authorities","Regulatory Bodies","International Development Organizations","Multilateral Institutions","Governance Reforms","Public Service Delivery Systems","Digital Governance Platforms","E-Governance Programs","Mission Mode Projects"],                                                         wide:true, cats:["government","social"] },
+  { icon:"🎓", n:"02", title:"Education, Skill Development & Human Capital",     sub:"Creating future-ready learning ecosystems and workforce transformation strategies.",                   tags:["School Education","Higher Education","Universities & Colleges","Technical Education","Engineering Institutions","Polytechnics","Research Institutions","Skill Development Missions","Digital Learning Platforms","EdTech Ecosystems","STEM Education","Teacher Capacity Building","Employability Programs","Corporate Learning & Leadership Development","Workforce Transformation"],    wide:false, cats:["social"] },
+  { icon:"🌾", n:"03", title:"Agriculture, Food Systems & Rural Economy",        sub:"Transforming agriculture into a technology-driven, market-linked, globally competitive sector.",    tags:["Agriculture & Agribusiness","Precision Agriculture","Agri-Tech Platforms","Organic Agriculture","Food Processing","Food Parks","Horticulture","Dairy Development","Fisheries & Aquaculture","Animal Husbandry","Farmer Producer Organizations (FPOs)","Agri Supply Chains","Cold Chain Infrastructure","Agri Exports","Rural Livelihoods","Rural Infrastructure"],                   wide:false, cats:["agriculture"] },
+  { icon:"🍽️", n:"04", title:"Food, Beverage & FMCG",                          sub:"Driving innovation, operational excellence, and market expansion in consumer sectors.",             tags:["Food Processing Industries","Packaged Foods","Beverage Industry","Dairy Products","Nutraceuticals","Consumer Goods","Retail Food Chains","Food Logistics","Export-Oriented Food Businesses","Food Safety & Compliance"],                                                                                                                                                           wide:false, cats:["agriculture"] },
+  { icon:"🤝", n:"05", title:"Tribal Affairs, Social Development & Inclusive Growth", sub:"Designing transformational programs for inclusive and equitable development.",              tags:["Tribal Development","Social Justice Programs","Women Empowerment","Child Welfare","Minority Development","Community Development","Indigenous Knowledge Systems","Traditional Healthcare Practices","Aspirational Districts","Livelihood Promotion","Cultural Preservation","SDG Implementation","Social Impact Programs"],                                                                  wide:false, cats:["social","government"] },
+  { icon:"🏥", n:"06", title:"Healthcare, Life Sciences & Bioeconomy",           sub:"Strengthening healthcare systems and advancing life sciences innovation.",                         tags:["Hospitals & Healthcare Networks","Medical Colleges","Public Health Systems","Telemedicine","Digital Health Platforms","Pharmaceuticals","Biotechnology","Medical Devices","Diagnostics","Health Insurance","Healthcare Infrastructure","Precision Medicine","Bioeconomy Initiatives"],                                                                                                    wide:false, cats:["healthcare"] },
+  { icon:"⚡", n:"07", title:"Power, Energy & Utilities",                        sub:"Supporting energy security, sustainability, and industrial growth.",                               tags:["Thermal Power","Renewable Energy","Solar Energy","Wind Energy","Hydro Power","Nuclear Energy","Green Hydrogen","Energy Storage Systems","Smart Grids","Transmission & Distribution","Utility Modernization","Transformers & Electrical Equipment","Energy Efficiency Programs"],                                                                                                       wide:true,  cats:["energy","infrastructure"] },
+  { icon:"🏭", n:"08", title:"Manufacturing, Industrial Transformation & Industry 4.0", sub:"Accelerating industrial competitiveness and operational excellence.",               tags:["Steel & Metals","Engineering Industries","Heavy Manufacturing","Industrial Machinery","Industrial Automation","Smart Manufacturing","Industry 4.0","Robotics","Process Industries","Electrical Equipment","Transformer Manufacturing","Industrial Parks & Clusters"],                                                                                                                  wide:false, cats:["infrastructure"] },
+  { icon:"⛏️", n:"09", title:"Mining, Minerals & Resource Security",             sub:"Enabling responsible mining and strategic mineral development.",                                  tags:["Coal Mining","Iron Ore","Bauxite","Limestone","Rare Earth Elements","Critical Minerals","Titanium Minerals","Zircon & Zirconia","Strategic Minerals","Mineral Processing","Beneficiation Plants","Resource Mapping","Mine Digitization","Mining Infrastructure"],                                                                                                                   wide:false, cats:["infrastructure","energy"] },
+  { icon:"💾", n:"10", title:"Semiconductors, Electronics & Advanced Materials", sub:"Supporting India's technology and manufacturing ambitions.",                                      tags:["Semiconductor Manufacturing","Chip Design Ecosystems","Electronics Manufacturing","PCB Manufacturing","Advanced Materials","Specialty Chemicals","Electronic Components","Display Technologies","Industrial Electronics","Electronics Supply Chains"],                                                                                                                                  wide:false, cats:["technology"] },
+  { icon:"💻", n:"11", title:"Information Technology, Digital & Emerging Tech",  sub:"Enabling digital enterprises and intelligent governments.",                                      tags:["Enterprise Technology","ERP Solutions","Cloud Computing","Cybersecurity","Data Analytics","Blockchain","IoT Platforms","Digital Public Infrastructure","Software Product Development","SaaS Platforms","ITES & BPO Services"],                                                                                                                                                        wide:false, cats:["technology"] },
+  { icon:"🤖", n:"12", title:"Artificial Intelligence & Deep Technologies",      sub:"Building intelligent organizations powered by data and automation.",                             tags:["Generative AI","Machine Learning","AI Products","Conversational AI","Intelligent Automation","Computer Vision","Predictive Analytics","AI for Governance","AI for Education","AI for Healthcare","AI for Manufacturing","AI for Agriculture","Digital Twins"],                                                                                                                          wide:true,  cats:["technology"] },
+  { icon:"🏙️", n:"13", title:"Infrastructure, Urban Development & Smart Cities", sub:"Creating resilient, sustainable and future-ready infrastructure.",                             tags:["Roads & Highways","Railways","Metro Rail Systems","Airports","Ports","Industrial Corridors","Logistics Parks","Urban Infrastructure","Water Supply Systems","Sanitation Projects","Housing Projects","Smart Cities","Urban Mobility Solutions"],                                                                                                                                     wide:false, cats:["infrastructure"] },
+  { icon:"🚛", n:"14", title:"Transportation, Logistics & Supply Chain",         sub:"Optimizing movement of goods, services, and people.",                                            tags:["Multi-Modal Logistics","Warehousing","Freight Corridors","Inland Waterways","Maritime Logistics","Aviation Logistics","Supply Chain Transformation","E-Commerce Logistics","Last-Mile Delivery Systems"],                                                                                                                                                                         wide:false, cats:["infrastructure"] },
+  { icon:"🚗", n:"15", title:"Electric Mobility, Automotive & Clean Transport",  sub:"Accelerating sustainable mobility ecosystems.",                                                  tags:["Electric Vehicles","EV Manufacturing","Battery Technologies","Charging Infrastructure","Hydrogen Mobility","Fleet Electrification","Automotive Components","Sustainable Transportation Systems"],                                                                                                                                                                                   wide:false, cats:["energy","infrastructure"] },
+  { icon:"🏦", n:"16", title:"Financial Services, Banking & Investments",        sub:"Creating value through capital, innovation and financial transformation.",                       tags:["Banking","NBFCs","Insurance","Capital Markets","Venture Capital","Private Equity","Sovereign Funds","Impact Investing","Project Financing","Investment Promotion","Transaction Advisory","Fund Structuring"],                                                                                                                                                                      wide:false, cats:["finance"] },
+  { icon:"🚀", n:"17", title:"Startups, Innovation & Entrepreneurship",          sub:"Building innovation-led economies and future enterprises.",                                      tags:["Startup Ecosystems","Incubators","Accelerators","Innovation Hubs","Technology Commercialization","Technology Transfer","Entrepreneurship Development","Startup Funding Support","Investor Networks"],                                                                                                                                                                              wide:false, cats:["technology","finance"] },
+  { icon:"🌐", n:"18", title:"International Trade, Exports & Global Market Access", sub:"Helping businesses expand globally and strengthen trade competitiveness.",               tags:["Export Promotion","Import Management","Trade Facilitation","Global Market Entry","International Partnerships","Foreign Investments","Supply Chain Localization","Export-Oriented Manufacturing","Cross-Border Trade Strategy"],                                                                                                                                                         wide:false, cats:["finance"] },
+  { icon:"📡", n:"19", title:"Media, Communications & Digital Engagement",       sub:"Enhancing visibility, influence and stakeholder engagement.",                                    tags:["Digital Media","Strategic Communications","Public Relations","Social Media Strategy","Knowledge Platforms","Branding & Reputation Management","Content Development","Public Awareness Campaigns"],                                                                                                                                                                               wide:false, cats:["social"] },
+  { icon:"🏛",  n:"20", title:"Tourism, Culture, Sports & Creative Economy",     sub:"Promoting heritage, culture, creativity and experiential economies.",                           tags:["Tourism Development","Eco-Tourism","Tribal Tourism","Heritage Conservation","Museums","Sports Infrastructure","Cultural Industries","Digital Heritage Platforms","Creative Economy Initiatives"],                                                                                                                                                                                    wide:false, cats:["social","government"] },
+  { icon:"🌿", n:"21", title:"CSR, ESG, Climate & Sustainability",               sub:"Creating measurable environmental and social impact.",                                          tags:["CSR Strategy & Implementation","ESG Advisory","Climate Action Programs","Carbon Management","Circular Economy","Sustainability Reporting","Green Growth Strategies","Social Impact Assessment"],                                                                                                                                                                                  wide:false, cats:["social","energy"] },
+  { icon:"🛡️", n:"22", title:"Defence, Homeland Security & Strategic Affairs",   sub:"Strengthening national security and strategic capabilities.",                                  tags:["Defence Manufacturing","Aerospace & Defence Technologies","Homeland Security","Border Infrastructure","Surveillance Systems","Strategic Technologies","Defence Innovation Ecosystems"],                                                                                                                                                                                         wide:false, cats:["defence","government"] },
+  { icon:"📊", n:"23", title:"Research, Surveys, Analytics & Knowledge Management", sub:"Delivering evidence-based insights for decision-making.",                               tags:["Baseline Studies","Endline Studies","Monitoring & Evaluation","Impact Assessments","Market Research","Socio-Economic Surveys","DPR Preparation","GIS Mapping","Data Intelligence","Policy Research","Economic Analysis","Knowledge Repositories"],                                                                                                                                    wide:false, cats:["research"] },
+  { icon:"🔄", n:"24", title:"Business Turnaround, Revival & Transformation",    sub:"Reviving organizations and unlocking new growth opportunities.",                               tags:["Sick Industry Revival","Turnaround Strategy","Operational Restructuring","Business Transformation","Cost Optimization","Corporate Restructuring","Growth Acceleration Programs","Strategic Partnerships","Mergers & Acquisitions Support"],                                                                                                                                           wide:true,  cats:["finance","research"] }
+];
+
+const EXP = [
+  "Strategy & Management Consulting","Public Policy & Governance",
+  "Artificial Intelligence & Automation","Digital Transformation",
+  "Investment Promotion & Facilitation","Program Management Units (PMUs)",
+  "Project Management Consulting (PMC)","Capacity Building & Institutional Strengthening",
+  "Monitoring, Evaluation & Learning (MEL)","Research & Analytics",
+  "Public-Private Partnerships (PPP)","Sustainability & ESG",
+  "Technology Transfer","Change Management","Business Transformation",
+  "Outcome & Impact Assessment","Fund Raising & Investor Engagement","Innovation & Ecosystem Development"
+];
+
+/* ═══════════════════════════════════════════════════
+   THREE.JS — HERO BG (floating geometric particles)
+═══════════════════════════════════════════════════ */
+(function initHeroBG() {
+  const canvas = document.getElementById('ind-hero-canvas');
+  if (!canvas || !window.THREE) return;
+
+  const W = () => canvas.clientWidth || window.innerWidth;
+  const H = () => canvas.clientHeight || document.getElementById('ind-hero').offsetHeight;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(W(), H());
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, W() / H(), 0.1, 200);
+  camera.position.set(0, 0, 8);
+
+  /* Sparse particles in 3D space */
+  const N = 1200;
+  const pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    pos[i*3]   = (Math.random() - 0.5) * 22;
+    pos[i*3+1] = (Math.random() - 0.5) * 14;
+    pos[i*3+2] = (Math.random() - 0.5) * 12 - 2;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.04, color: 0xffffff, transparent: true, opacity: 0.2 });
+  const ptCloud = new THREE.Points(pGeo, pMat);
+  scene.add(ptCloud);
+
+  /* "24" made of geometric shapes */
+  function addShape(geo, x, y, z, op, col) {
+    const edges = new THREE.EdgesGeometry(geo);
+    const mat   = new THREE.LineBasicMaterial({ color: col || 0xffffff, transparent: true, opacity: op });
+    const ls    = new THREE.LineSegments(edges, mat);
+    ls.position.set(x, y, z);
+    scene.add(ls); return ls;
+  }
+  const shapes = [
+    addShape(new THREE.OctahedronGeometry(1.1, 0),   4.5,  1.0, -4, 0.10, 0xC41E3A),
+    addShape(new THREE.IcosahedronGeometry(0.8, 0),  -5.0,  0.5, -3, 0.09, 0xffffff),
+    addShape(new THREE.TetrahedronGeometry(0.9, 0),   3.5, -1.8, -5, 0.08, 0xD4AF52),
+    addShape(new THREE.OctahedronGeometry(0.6, 0),   -3.5,  2.0, -2, 0.07, 0xC41E3A),
+    addShape(new THREE.IcosahedronGeometry(0.55, 0),  2.0,  2.5, -6, 0.06, 0xffffff),
+    addShape(new THREE.TetrahedronGeometry(0.65, 0), -4.5, -2.0, -4, 0.07, 0xD4AF52),
+    addShape(new THREE.OctahedronGeometry(0.4, 0),    5.5, -0.5, -6, 0.05, 0xffffff),
+  ];
+  const rotSpeeds = shapes.map(() => [
+    (Math.random() - 0.5) * 0.008,
+    (Math.random() - 0.5) * 0.007,
+    (Math.random() - 0.5) * 0.006
+  ]);
+
+  let mx = 0, my = 0, tmx = 0, tmy = 0;
+  document.addEventListener('mousemove', e => {
+    mx = (e.clientX / window.innerWidth  - 0.5) * 0.8;
+    my = (e.clientY / window.innerHeight - 0.5) * 0.8;
+  });
+
+  let scrollY = 0;
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (scrollY > H() * 1.5) return;
+
+    tmx += (mx - tmx) * 0.04;
+    tmy += (my - tmy) * 0.04;
+
+    ptCloud.rotation.y += 0.0006;
+    ptCloud.rotation.x = tmy * 0.3;
+
+    shapes.forEach((sh, i) => {
+      sh.rotation.x += rotSpeeds[i][0];
+      sh.rotation.y += rotSpeeds[i][1];
+      sh.rotation.z += rotSpeeds[i][2];
+    });
+
+    camera.position.x += (tmx * 0.5 - camera.position.x) * 0.05;
+    camera.position.y += (-tmy * 0.3 - camera.position.y) * 0.05;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    renderer.setSize(W(), H());
+    camera.aspect = W() / H();
+    camera.updateProjectionMatrix();
+  });
+})();
+
+/* ═══════════════════════════════════════════════════
+   LOADER + PAGE TRANSITION
+═══════════════════════════════════════════════════ */
+const loader = document.getElementById('loader');
+if (loader) {
+  const bar = loader.querySelector('.ld-bar');
+  if (bar) bar.style.width = '100%';
+  setTimeout(() => loader.classList.add('gone'), 1600);
+}
+
+const overlay = document.getElementById('page-overlay');
+window.addEventListener('load', () => {
+  if (!overlay) return;
+  overlay.classList.add('uncovering');
+  setTimeout(() => overlay.classList.remove('covering', 'uncovering'), 700);
+});
+document.querySelectorAll('a[href]').forEach(link => {
+  const h = link.getAttribute('href');
+  if (h && !h.startsWith('#') && (h.endsWith('.html') || h === 'index.html')) {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      overlay.classList.add('covering');
+      setTimeout(() => window.location = h, 650);
+    });
+  }
+});
+
+/* ═══════════════════════════════════════════════════
+   CURSOR
+═══════════════════════════════════════════════════ */
+const dot  = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let mx2 = 0, my2 = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx2 = e.clientX; my2 = e.clientY;
+  dot.style.left = mx2 + 'px'; dot.style.top = my2 + 'px';
+});
+(function ar() {
+  rx += (mx2 - rx) * 0.13; ry += (my2 - ry) * 0.13;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(ar);
+})();
+document.querySelectorAll('a, button, .ic, .exp-item, .sdot, .filter-chip').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+});
+
+/* ═══════════════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════════════ */
+const pb = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  pb.style.width = (window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100) + '%';
+}, { passive: true });
+
+/* ═══════════════════════════════════════════════════
+   NAV THEME
+═══════════════════════════════════════════════════ */
+const nav = document.getElementById('nav');
+const darkSecs = ['ind-hero', 'cross-sector', 'mission', 'footer'];
+const allSecs  = ['ind-hero', 'ind-main', 'cross-sector', 'mission'];
+const sdotsEl  = document.getElementById('sdots');
+
+function updateNavInd() {
+  const sy = window.scrollY;
+  let cur = 'ind-hero';
+  allSecs.forEach(id => { const el = document.getElementById(id); if (el && sy >= el.offsetTop - 80) cur = id; });
+  const dark = darkSecs.includes(cur);
+  nav.classList.toggle('dark', dark); nav.classList.toggle('light', !dark);
+  nav.classList.toggle('scrolled', sy > 30);
+  document.body.classList.toggle('on-dark', dark);
+  if (sdotsEl) sdotsEl.querySelectorAll('.sdot').forEach((d,i) => {
+    const sid = ['ind-hero','search-band','ind-main','cross-sector','mission'][i];
+    const sec = document.getElementById(sid);
+    const mid = sy + window.innerHeight/2;
+    d.classList.toggle('active', sec && mid >= sec.offsetTop);
+    d.classList.toggle('wh', dark);
+  });
+}
+window.addEventListener('scroll', updateNavInd, { passive: true }); updateNavInd();
+if (sdotsEl) sdotsEl.querySelectorAll('.sdot').forEach((d,i) => {
+  const sids = ['ind-hero','search-band','ind-main','cross-sector','mission'];
+  d.addEventListener('click', () => document.getElementById(sids[i])?.scrollIntoView({ behavior: 'smooth' }));
+});
+
+/* ═══════════════════════════════════════════════════
+   ANIMATED COUNTER
+═══════════════════════════════════════════════════ */
+function animCount(el, target) {
+  const dur = 1600, start = performance.now();
+  function step(now) {
+    const p = Math.min((now-start)/dur,1), e = 1-Math.pow(1-p,3);
+    el.textContent = Math.floor(e*target);
+    if (p<1) requestAnimationFrame(step); else el.textContent = target;
+  } requestAnimationFrame(step);
+}
+const cIO = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { animCount(e.target, parseInt(e.target.dataset.target)); cIO.unobserve(e.target); }
+}), { threshold: 0.5 });
+document.querySelectorAll('.counter').forEach(el => cIO.observe(el));
+
+/* ═══════════════════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════════════════ */
+const revIO = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  const delay = e.target.dataset.delay ? parseInt(e.target.dataset.delay) : 0;
+  setTimeout(() => e.target.classList.add('active'), delay);
+  revIO.unobserve(e.target);
+}), { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.rv,.rv-up,.rv-left,.rv-right,.rv-scale').forEach(el => revIO.observe(el));
+
+/* ═══════════════════════════════════════════════════
+   RENDER INDUSTRY CARDS
+═══════════════════════════════════════════════════ */
+const grid = document.getElementById('ind-grid');
+const arrSVG = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+
+IND.forEach((d, i) => {
+  const card = document.createElement('article');
+  card.className = 'ic' + (d.wide ? ' wide' : '');
+  card.id = `ic${i+1}`;
+  card.setAttribute('data-t', d.title.toLowerCase());
+  card.setAttribute('data-g', d.tags.join(' ').toLowerCase());
+  card.setAttribute('data-cats', (d.cats || []).join(' '));
+
+  card.innerHTML = `
+    <span class="c-badge">${d.tags.length}</span>
+    <p class="c-n">${d.n}</p>
+    <div class="c-icon" aria-hidden="true">${d.icon}</div>
+    <h3 class="c-title">${d.title}</h3>
+    <p class="c-sub">${d.sub}</p>
+    <div class="c-tags">${d.tags.map(t=>`<span class="ctag">${t}</span>`).join('')}</div>
+    <div class="c-foot">
+      <span class="c-count">${d.tags.length} areas covered</span>
+      <div class="c-arr">${arrSVG}</div>
+    </div>`;
+
+  grid.insertBefore(card, document.getElementById('no-results'));
+});
+
+/* ═══════════════════════════════════════════════════
+   CARD REVEAL (IntersectionObserver)
+═══════════════════════════════════════════════════ */
+const cardIO = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const sibs = Array.from(e.target.parentNode.children);
+    const col = sibs.indexOf(e.target) % 3;
+    setTimeout(() => e.target.classList.add('in'), col * 75);
+    cardIO.unobserve(e.target);
+  });
+}, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.ic').forEach(c => cardIO.observe(c));
+
+/* ═══════════════════════════════════════════════════
+   3D TILT on industry cards
+═══════════════════════════════════════════════════ */
+document.querySelectorAll('.ic').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width  - 0.5;
+    const y = (e.clientY - r.top)  / r.height - 0.5;
+    card.style.transform = `perspective(900px) rotateX(${-y*7}deg) rotateY(${x*7}deg) translateZ(12px)`;
+    card.style.transition = 'transform 0.1s linear, background 0.38s var(--ease), box-shadow 0.3s';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.transition = 'transform 0.55s cubic-bezier(0.34,1.56,0.64,1), background 0.38s var(--ease), box-shadow 0.3s';
+  });
+});
+
+/* ═══════════════════════════════════════════════════
+   SEARCH + FILTER
+═══════════════════════════════════════════════════ */
+const searchEl = document.getElementById('sector-search');
+const cntEl    = document.getElementById('cnt');
+const noRes    = document.getElementById('no-results');
+let activeFilter = 'all';
+let activeQuery  = '';
+
+function applyFilters() {
+  const cards = document.querySelectorAll('.ic');
+  let visible = 0;
+  cards.forEach(c => {
+    const matchQ  = !activeQuery || c.getAttribute('data-t').includes(activeQuery) || c.getAttribute('data-g').includes(activeQuery);
+    const matchF  = activeFilter === 'all' || (c.getAttribute('data-cats') || '').includes(activeFilter);
+    const show = matchQ && matchF;
+    c.classList.toggle('hidden', !show);
+    if (show) { visible++; c.classList.add('in'); }
+  });
+  cntEl.textContent = visible;
+  noRes.style.display = visible === 0 ? 'block' : 'none';
+}
+
+searchEl.addEventListener('input', () => {
+  activeQuery = searchEl.value.toLowerCase().trim();
+  applyFilters();
+});
+
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter = chip.dataset.filter;
+    applyFilters();
+  });
+});
+
+/* ═══════════════════════════════════════════════════
+   EXPERTISE LIST
+═══════════════════════════════════════════════════ */
+const expList = document.getElementById('exp-list');
+const expIO = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  setTimeout(() => e.target.classList.add('in'), parseInt(e.target.dataset.d || 0));
+  expIO.unobserve(e.target);
+}), { threshold: 0.06 });
+
+EXP.forEach((item, i) => {
+  const div = document.createElement('div');
+  div.className = 'exp-item'; div.dataset.d = i * 45;
+  div.innerHTML = `<span class="exp-n">${String(i+1).padStart(2,'0')}.</span><span class="exp-name">${item}</span><svg class="exp-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+  expList.appendChild(div);
+  expIO.observe(div);
+});
+
+/* ═══════════════════════════════════════════════════
+   MAGNETIC BUTTONS
+═══════════════════════════════════════════════════ */
+document.querySelectorAll('.btn, .n-cta').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width/2;
+    const y = e.clientY - r.top  - r.height/2;
+    btn.style.transform = `translate(${x*0.28}px,${y*0.28}px)`;
+    btn.style.transition = 'transform 0.1s';
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+    btn.style.transition = 'transform 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+  });
+});
+
+/* ═══════════════════════════════════════════════════
+   SCROLL PARALLAX on hero
+═══════════════════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  const heroEl = document.getElementById('ind-hero');
+  if (!heroEl || sy > heroEl.offsetHeight * 1.5) return;
+  const pct = sy / heroEl.offsetHeight;
+  document.querySelector('.ind-hero-inner').style.transform = `translateY(${sy*0.3}px)`;
+  document.getElementById('ind-hero-overlay').style.opacity = 1 + pct * 0.4;
+}, { passive: true });
+</script>
+</body>
+</html>
